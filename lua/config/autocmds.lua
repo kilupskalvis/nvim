@@ -117,6 +117,15 @@ autocmd("FileType", {
   callback = function() vim.opt_local.conceallevel = 0 end,
 })
 
+-- Lua indents with tabs ----------------------------------------------------
+-- Matches stylua.toml, so typed indentation and format-on-save agree.
+-- tabstop/shiftwidth stay at the global 4.
+autocmd("FileType", {
+  group = augroup("lua_tabs"),
+  pattern = "lua",
+  callback = function() vim.opt_local.expandtab = false end,
+})
+
 -- Create missing directories on save -------------------------------------
 -- :w path/to/new/file.lua works even if path/to/new does not exist yet.
 -- Skips URLs like oil:// or scp:// (scheme followed by //).
