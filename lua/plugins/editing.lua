@@ -5,23 +5,23 @@ local map = vim.keymap.set
 -- s + two characters labels every match; press the label. S selects a
 -- treesitter node around the cursor, growing with each press.
 require("flash").setup({
-  jump = {
-    -- Feed the `s` jump into search history and the search register so `n`
-    -- repeats it. Costs: `s` overwrites the last `/` pattern.
-    history = true,
-    register = true,
-    -- keep hlsearch after the jump so it is visible that `n` has somewhere to go
-    nohlsearch = false,
-  },
-  modes = {
-    -- f/t/F/T are enhanced by flash too, and inherit `jump` above unless
-    -- overridden. Without this, every `f<char>` became the search pattern:
-    -- the whole buffer lit up with that letter and `n` jumped to it.
-    -- Char motions repeat with ; and , and must not touch the search register.
-    char = {
-      jump = { register = false, history = false },
-    },
-  },
+	jump = {
+		-- Feed the `s` jump into search history and the search register so `n`
+		-- repeats it. Costs: `s` overwrites the last `/` pattern.
+		history = true,
+		register = true,
+		-- keep hlsearch after the jump so it is visible that `n` has somewhere to go
+		nohlsearch = false,
+	},
+	modes = {
+		-- f/t/F/T are enhanced by flash too, and inherit `jump` above unless
+		-- overridden. Without this, every `f<char>` became the search pattern:
+		-- the whole buffer lit up with that letter and `n` jumped to it.
+		-- Char motions repeat with ; and , and must not touch the search register.
+		char = {
+			jump = { register = false, history = false },
+		},
+	},
 })
 map({ "n", "x", "o" }, "s", function() require("flash").jump() end, { desc = "Flash" })
 map({ "n", "x", "o" }, "S", function() require("flash").treesitter() end, { desc = "Flash treesitter" })
@@ -32,8 +32,8 @@ map("c", "<C-s>", function() require("flash").toggle() end, { desc = "Toggle fla
 -- yanky: yank history ------------------------------------------------------
 -- After a put, [y / ]y swap in earlier yanks. History persists in shada.
 require("yanky").setup({
-  ring = { storage = "shada" },
-  highlight = { timer = 150 },
+	ring = { storage = "shada" },
+	highlight = { timer = 150 },
 })
 map({ "n", "x" }, "y", "<Plug>(YankyYank)", { desc = "Yank" })
 map({ "n", "x" }, "p", "<Plug>(YankyPutAfter)", { desc = "Put after" })
@@ -61,13 +61,13 @@ map({ "n", "v" }, "<C-S-l>", function() mc.matchAllAddCursors() end, { desc = "A
 -- Esc: re-enable disabled cursors, else clear cursors, else clear hlsearch.
 -- Replaces the plain Esc/noh mapping from keymaps.lua for normal mode.
 map("n", "<Esc>", function()
-  if not mc.cursorsEnabled() then
-    mc.enableCursors()
-  elseif mc.hasCursors() then
-    mc.clearCursors()
-  else
-    vim.cmd("nohlsearch")
-  end
+	if not mc.cursorsEnabled() then
+		mc.enableCursors()
+	elseif mc.hasCursors() then
+		mc.clearCursors()
+	else
+		vim.cmd("nohlsearch")
+	end
 end, { desc = "Clear cursors / hlsearch" })
 
 -- mini.ai: more text objects --------------------------------------------
@@ -76,32 +76,32 @@ end, { desc = "Clear cursors / hlsearch" })
 -- Treesitter ones need a parser for the buffer's language.
 local ai = require("mini.ai")
 ai.setup({
-  n_lines = 500,
-  custom_textobjects = {
-    o = ai.gen_spec.treesitter({
-      a = { "@block.outer", "@conditional.outer", "@loop.outer" },
-      i = { "@block.inner", "@conditional.inner", "@loop.inner" },
-    }),
-    f = ai.gen_spec.treesitter({ a = "@function.outer", i = "@function.inner" }),
-    c = ai.gen_spec.treesitter({ a = "@class.outer", i = "@class.inner" }),
-    t = { "<([%p%w]-)%f[^<%w][^<>]->.-</%1>", "^<.->().*()</[^/]->$" },
-    d = { "%f[%d]%d+" },
-    e = {
-      { "%u[%l%d]+%f[^%l%d]", "%f[%S][%l%d]+%f[^%l%d]", "%f[%P][%l%d]+%f[^%l%d]", "^[%l%d]+%f[^%l%d]" },
-      "^().*()$",
-    },
-    u = ai.gen_spec.function_call(),
-    U = ai.gen_spec.function_call({ name_pattern = "[%w_]" }),
-  },
+	n_lines = 500,
+	custom_textobjects = {
+		o = ai.gen_spec.treesitter({
+			a = { "@block.outer", "@conditional.outer", "@loop.outer" },
+			i = { "@block.inner", "@conditional.inner", "@loop.inner" },
+		}),
+		f = ai.gen_spec.treesitter({ a = "@function.outer", i = "@function.inner" }),
+		c = ai.gen_spec.treesitter({ a = "@class.outer", i = "@class.inner" }),
+		t = { "<([%p%w]-)%f[^<%w][^<>]->.-</%1>", "^<.->().*()</[^/]->$" },
+		d = { "%f[%d]%d+" },
+		e = {
+			{ "%u[%l%d]+%f[^%l%d]", "%f[%S][%l%d]+%f[^%l%d]", "%f[%P][%l%d]+%f[^%l%d]", "^[%l%d]+%f[^%l%d]" },
+			"^().*()$",
+		},
+		u = ai.gen_spec.function_call(),
+		U = ai.gen_spec.function_call({ name_pattern = "[%w_]" }),
+	},
 })
 
 -- mini.pairs: auto-close brackets and quotes -------------------------------
 require("mini.pairs").setup({
-  modes = { insert = true, command = true, terminal = false },
-  skip_next = [=[[%w%%%'%[%"%.%`%$]]=], -- no pair when the next char is one of these
-  skip_ts = { "string" },               -- no pair inside strings
-  skip_unbalanced = true,               -- no pair when it would unbalance
-  markdown = true,                      -- ``` fences
+	modes = { insert = true, command = true, terminal = false },
+	skip_next = [=[[%w%%%'%[%"%.%`%$]]=], -- no pair when the next char is one of these
+	skip_ts = { "string" }, -- no pair inside strings
+	skip_unbalanced = true, -- no pair when it would unbalance
+	markdown = true, -- ``` fences
 })
 
 -- nvim-ts-autotag: close and rename HTML/JSX tags -----------------------
@@ -109,9 +109,9 @@ require("nvim-ts-autotag").setup({})
 
 -- trouble: persistent lists for diagnostics, references, symbols -----------
 require("trouble").setup({
-  modes = {
-    lsp = { win = { position = "right" } },
-  },
+	modes = {
+		lsp = { win = { position = "right" } },
+	},
 })
 map("n", "<leader>xx", "<cmd>Trouble diagnostics toggle<cr>", { desc = "Diagnostics (Trouble)" })
 map("n", "<leader>xX", "<cmd>Trouble diagnostics toggle filter.buf=0<cr>", { desc = "Buffer diagnostics (Trouble)" })

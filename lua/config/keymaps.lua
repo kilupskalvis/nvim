@@ -75,8 +75,8 @@ map("o", "N", "'nN'[v:searchforward]", { expr = true, desc = "Prev search result
 -- Esc also clears search highlighting. In insert mode it still leaves insert.
 -- Normal-mode Esc is defined in plugins/editing.lua (multicursor first, then noh).
 map({ "i", "s" }, "<esc>", function()
-  vim.cmd("noh")
-  return "<esc>"
+	vim.cmd("noh")
+	return "<esc>"
 end, { expr = true, desc = "Escape and clear hlsearch" })
 
 -- Editing ----------------------------------------------------------------
@@ -176,41 +176,39 @@ map("n", "<leader>bb", "<cmd>e #<cr>", { desc = "Switch to other buffer" })
 -- another listed buffer first. Plain :bdelete closes the window too. Asks
 -- before dropping unsaved changes. Replaces Snacks.bufdelete.
 local function bufdelete(buf)
-  buf = buf or vim.api.nvim_get_current_buf()
-  if vim.bo[buf].modified then
-    local choice = vim.fn.confirm(("Save changes to %q?"):format(vim.fn.bufname(buf)), "&Yes\n&No\n&Cancel")
-    if choice == 0 or choice == 3 then return end
-    if choice == 1 then vim.api.nvim_buf_call(buf, function() vim.cmd("write") end) end
-  end
-  for _, win in ipairs(vim.fn.win_findbuf(buf)) do
-    vim.api.nvim_win_call(win, function()
-      if not vim.api.nvim_win_is_valid(win) or vim.api.nvim_win_get_buf(win) ~= buf then return end
-      -- Prefer the alternate buffer, then any other listed buffer, else a new one.
-      local alt = vim.fn.bufnr("#")
-      if alt ~= buf and vim.fn.buflisted(alt) == 1 then
-        vim.api.nvim_win_set_buf(win, alt)
-        return
-      end
-      for _, other in ipairs(vim.fn.getbufinfo({ buflisted = 1 })) do
-        if other.bufnr ~= buf then
-          vim.api.nvim_win_set_buf(win, other.bufnr)
-          return
-        end
-      end
-      vim.cmd("enew")
-    end)
-  end
-  if vim.api.nvim_buf_is_valid(buf) then
-    pcall(vim.cmd, "bdelete! " .. buf)
-  end
+	buf = buf or vim.api.nvim_get_current_buf()
+	if vim.bo[buf].modified then
+		local choice = vim.fn.confirm(("Save changes to %q?"):format(vim.fn.bufname(buf)), "&Yes\n&No\n&Cancel")
+		if choice == 0 or choice == 3 then return end
+		if choice == 1 then vim.api.nvim_buf_call(buf, function() vim.cmd("write") end) end
+	end
+	for _, win in ipairs(vim.fn.win_findbuf(buf)) do
+		vim.api.nvim_win_call(win, function()
+			if not vim.api.nvim_win_is_valid(win) or vim.api.nvim_win_get_buf(win) ~= buf then return end
+			-- Prefer the alternate buffer, then any other listed buffer, else a new one.
+			local alt = vim.fn.bufnr("#")
+			if alt ~= buf and vim.fn.buflisted(alt) == 1 then
+				vim.api.nvim_win_set_buf(win, alt)
+				return
+			end
+			for _, other in ipairs(vim.fn.getbufinfo({ buflisted = 1 })) do
+				if other.bufnr ~= buf then
+					vim.api.nvim_win_set_buf(win, other.bufnr)
+					return
+				end
+			end
+			vim.cmd("enew")
+		end)
+	end
+	if vim.api.nvim_buf_is_valid(buf) then pcall(vim.cmd, "bdelete! " .. buf) end
 end
 map("n", "<leader>d", bufdelete, { desc = "Delete buffer", nowait = true })
 map("n", "<leader>bd", bufdelete, { desc = "Delete buffer" })
 map("n", "<leader>bo", function()
-  local cur = vim.api.nvim_get_current_buf()
-  for _, b in ipairs(vim.fn.getbufinfo({ buflisted = 1 })) do
-    if b.bufnr ~= cur then bufdelete(b.bufnr) end
-  end
+	local cur = vim.api.nvim_get_current_buf()
+	for _, b in ipairs(vim.fn.getbufinfo({ buflisted = 1 })) do
+		if b.bufnr ~= cur then bufdelete(b.bufnr) end
+	end
 end, { desc = "Delete other buffers" })
 map("n", "<leader>bD", "<cmd>bd<cr>", { desc = "Delete buffer and window" })
 map("n", "<leader>fn", "<cmd>enew<cr>", { desc = "New file" })
@@ -238,13 +236,13 @@ map("n", "]q", vim.cmd.cnext, { desc = "Next quickfix" })
 map("n", "<leader>k", vim.lsp.buf.hover, { desc = "Hover" })
 map("n", "<leader>cd", vim.diagnostic.open_float, { desc = "Line diagnostics" })
 local function diagnostic_goto(next, severity)
-  return function()
-    vim.diagnostic.jump({
-      count = next and 1 or -1,
-      float = true,
-      severity = severity and vim.diagnostic.severity[severity] or nil,
-    })
-  end
+	return function()
+		vim.diagnostic.jump({
+			count = next and 1 or -1,
+			float = true,
+			severity = severity and vim.diagnostic.severity[severity] or nil,
+		})
+	end
 end
 map("n", "]d", diagnostic_goto(true), { desc = "Next diagnostic" })
 map("n", "[d", diagnostic_goto(false), { desc = "Prev diagnostic" })
@@ -265,15 +263,11 @@ map("n", "<leader>cC", "<cmd>botright split | terminal claude<cr>", { desc = "Cl
 map("n", "<leader>qq", "<cmd>qa<cr>", { desc = "Quit all" })
 map("n", "<leader>ui", vim.show_pos, { desc = "Inspect position (highlights)" })
 map("n", "<leader>uI", function()
-  vim.treesitter.inspect_tree()
-  vim.api.nvim_input("I")
+	vim.treesitter.inspect_tree()
+	vim.api.nvim_input("I")
 end, { desc = "Inspect treesitter tree" })
-map("n", "<leader>uw", function()
-  vim.wo.wrap = not vim.wo.wrap
-end, { desc = "Toggle wrap" })
-map("n", "<leader>us", function()
-  vim.wo.spell = not vim.wo.spell
-end, { desc = "Toggle spell" })
+map("n", "<leader>uw", function() vim.wo.wrap = not vim.wo.wrap end, { desc = "Toggle wrap" })
+map("n", "<leader>us", function() vim.wo.spell = not vim.wo.spell end, { desc = "Toggle spell" })
 
 -- Filled in by later steps, kept here so the key list stays in one place:
 --   <leader>cc  Claude Code toggle       (terminal helper)
