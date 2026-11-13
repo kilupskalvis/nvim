@@ -307,6 +307,82 @@ local function goto_file_in_tab()
 	map_q_close_tab()
 end
 
+-- Left side of a commit range: the parent, or git's empty tree for a root
+-- commit, which has no `^` to resolve.
+local function range_left(hash)
+	if vim.system({ "git", "rev-parse", "--verify", "--quiet", hash .. "^" }):wait().code == 0 then
+		return hash .. "^"
+	end
+	return vim.trim(vim.system({ "git", "hash-object", "-t", "tree", "/dev/null" }, { text = true }):wait().stdout)
+end
+
+-- Open everything from `from` (oldest) through `to` (newest) as one combined
+-- diff, replacing the current view. `q` in the new view returns to the file
+-- history.
+local function open_commit_range(from, to)
+	local left = range_left(from)
+	-- Hand the "q returns to the log" intent to the view opened below. It cannot
+	-- live on a view: the current one is about to be destroyed and its
+	-- replacement does not exist yet.
+	pending_return_to_history = true
+	vim.cmd("DiffviewClose")
+	vim.schedule(function() vim.cmd("DiffviewOpen " .. left .. ".." .. to) end)
+end
+
+-- The log entry a panel line belongs to: its commit header or one of its file
+-- rows. Anything else (the panel header, blank lines) has none.
+local function log_entry_at_line(panel, line)
+	local comp = panel.components.comp:get_comp_on_line(line)
+	if comp and (comp.name == "commit" or comp.name == "files") then return comp.parent.context end
+end
+
+local function open_commit_under_cursor()
+	local view = require("diffview.lib").get_current_view()
+	if not view or not view.panel then return end
+	local item = view.panel:get_item_at_cursor()
+	if not item then return end
+	local commit = item.commit or (item.parent and item.parent.commit)
+	if not commit then return end
+	open_commit_range(commit.hash, commit.hash)
+end
+
+-- Visual `gd`: every commit touched by the selection, opened as one range.
+-- Oldest and newest come from the entries' log order, not line order, so a
+-- `--reverse` log still gives oldest^..newest.
+local function open_selected_commits()
+	local view = require("diffview.lib").get_current_view()
+	if not view or not view.panel then return end
+	local panel = view.panel
+	local a, b = vim.fn.line("v"), vim.fn.line(".")
+	if a > b then
+		a, b = b, a
+	end
+	-- Leave visual mode before the panel is torn down under it.
+	vim.api.nvim_feedkeys(vim.keycode("<Esc>"), "nx", false)
+
+	local selected = {}
+	for line = a, b do
+		local entry = log_entry_at_line(panel, line)
+		if entry then selected[entry] = true end
+	end
+
+	-- panel.entries is in `git log` order: newest first unless --reverse.
+	local first, last
+	for _, entry in ipairs(panel.entries) do
+		if selected[entry] then
+			first = first or entry
+			last = entry
+		end
+	end
+	if not first then return end
+	local reversed = panel.log_options and panel:get_log_options().reverse
+	local oldest, newest = last, first
+	if reversed then
+		oldest, newest = first, last
+	end
+	open_commit_range(oldest.commit.hash, newest.commit.hash)
+end
+
 local opts = {
 	-- Files above this size are diffed as binary, so `git log --numstat` does
 	-- not line-diff them. The whole-repo file history spent ~50s line-diffing
@@ -478,27 +554,8 @@ local opts = {
 			{ "n", "q", close_view, { desc = "Close Diffview" } },
 			{ "n", "gf", goto_file_in_tab, { desc = "Open file in new tab" } },
 			{ "n", "<leader>e", toggle_files, { desc = "Toggle file panel" } },
-			{
-				"n",
-				"gd",
-				function()
-					local lib = require("diffview.lib")
-					local view = lib.get_current_view()
-					if not view or not view.panel then return end
-					local item = view.panel:get_item_at_cursor()
-					if not item then return end
-					local commit = item.commit or (item.parent and item.parent.commit)
-					if not commit then return end
-					local hash = commit.hash
-					-- Hand the "q returns to the log" intent to the view opened below.
-					-- It cannot live on a view: this one is about to be destroyed and
-					-- its replacement does not exist yet.
-					pending_return_to_history = true
-					vim.cmd("DiffviewClose")
-					vim.schedule(function() vim.cmd("DiffviewOpen " .. hash .. "^.." .. hash) end)
-				end,
-				{ desc = "Open commit in Diffview" },
-			},
+			{ "n", "gd", open_commit_under_cursor, { desc = "Open commit in Diffview" } },
+			{ "x", "gd", open_selected_commits, { desc = "Open selected commits as one diff" } },
 		},
 	},
 }
