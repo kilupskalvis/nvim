@@ -10,7 +10,14 @@
 return {
 	cmd = { "pyright-langserver", "--stdio" },
 	filetypes = { "python" },
-	root_markers = { "pyrightconfig.json", "pyproject.toml", "setup.py", "setup.cfg", "requirements.txt", ".git" },
+	-- Ordered by priority. uv.lock sits only at a uv workspace root, so a member
+	-- with its own pyproject.toml still roots at the workspace and its .venv.
+	root_markers = {
+		"pyrightconfig.json",
+		"uv.lock",
+		{ "pyproject.toml", "setup.py", "setup.cfg", "requirements.txt" },
+		".git",
+	},
 	settings = {
 		python = {
 			analysis = {
