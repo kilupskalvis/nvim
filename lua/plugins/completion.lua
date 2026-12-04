@@ -63,8 +63,9 @@ require("blink.cmp").setup({
 
 	fuzzy = { implementation = "prefer_rust_with_warning" },
 
-	-- Command-line completion stays Neovim's wildmenu for now.
-	cmdline = { enabled = false },
+	-- Command-line completion: the menu opens as you type, not only on Tab.
+	-- Keys are blink's "cmdline" preset: Tab/S-Tab cycle, C-y accepts, C-e cancels.
+	cmdline = { completion = { menu = { auto_show = true } } },
 })
 
 -- Servers must be told the client supports snippets, resolve-on-demand and
