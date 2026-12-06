@@ -44,10 +44,9 @@ map("n", "[y", "<Plug>(YankyCycleForward)", { desc = "Cycle yank history forward
 map("n", "]y", "<Plug>(YankyCycleBackward)", { desc = "Cycle yank history backward" })
 map("n", "]p", "<Plug>(YankyPutIndentAfterLinewise)", { desc = "Put after, indented" })
 map("n", "[p", "<Plug>(YankyPutIndentBeforeLinewise)", { desc = "Put before, indented" })
--- Delete and change go to the black-hole register: what you yanked stays
--- the thing you paste. Register-explicit deletes ("ad) still work.
-map({ "n", "v" }, "d", [["_d]], { desc = "Delete (black hole)" })
-map({ "n", "v" }, "D", [["_D]], { desc = "Delete to EOL (black hole)" })
+-- d and D cut as usual (p pastes what you deleted; oil moves use dd + p).
+-- Change and single-char delete go to the black-hole register so they don't
+-- replace what you yanked. Earlier yanks stay in the ring: [y / ]y after p.
 map({ "n", "v" }, "c", [["_c]], { desc = "Change (black hole)" })
 map({ "n", "v" }, "C", [["_C]], { desc = "Change to EOL (black hole)" })
 map({ "n", "v" }, "x", [["_x]], { desc = "Delete char (black hole)" })
