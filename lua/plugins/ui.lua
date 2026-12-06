@@ -89,11 +89,10 @@ map("n", "]B", "<cmd>BufferLineMoveNext<cr>", { desc = "Move buffer right" })
 -- noice: cmdline, messages and LSP progress as floating UI ---------------
 require("noice").setup({
 	lsp = {
-		-- let noice render hover/signature markdown (better than the default)
-		override = {
-			["vim.lsp.util.convert_input_to_markdown_lines"] = true,
-			["vim.lsp.util.stylize_markdown"] = true,
-		},
+		-- Hover is Neovim's own float, so it shares 'winborder' and the
+		-- NormalFloat/FloatBorder colors with every other float. <leader>k
+		-- again enters it to scroll; q closes.
+		hover = { enabled = false },
 		-- blink.cmp already shows signature help; two plugins meant two windows.
 		signature = { enabled = false },
 	},
@@ -111,7 +110,6 @@ require("noice").setup({
 		bottom_search = true, -- / and ? stay at the bottom like classic vim
 		command_palette = true, -- : cmdline centered with completion popup below
 		long_message_to_split = true, -- long output opens in a split instead of hit-enter
-		lsp_doc_border = true, -- rounded hover border, matching blink's windows
 	},
 })
 map(
@@ -124,12 +122,6 @@ map("n", "<leader>snl", function() require("noice").cmd("last") end, { desc = "L
 map("n", "<leader>snh", function() require("noice").cmd("history") end, { desc = "Message history" })
 map("n", "<leader>sna", function() require("noice").cmd("all") end, { desc = "All messages" })
 map("n", "<leader>snd", function() require("noice").cmd("dismiss") end, { desc = "Dismiss all" })
-map({ "i", "n", "s" }, "<C-f>", function()
-	if not require("noice.lsp").scroll(4) then return "<C-f>" end
-end, { silent = true, expr = true, desc = "Scroll forward (hover doc or page)" })
-map({ "i", "n", "s" }, "<C-b>", function()
-	if not require("noice.lsp").scroll(-4) then return "<C-b>" end
-end, { silent = true, expr = true, desc = "Scroll backward (hover doc or page)" })
 
 -- todo-comments: highlight TODO/FIXME/HACK/NOTE and jump between them ----
 require("todo-comments").setup({})

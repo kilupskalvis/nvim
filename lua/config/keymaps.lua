@@ -233,7 +233,18 @@ map("n", "]q", vim.cmd.cnext, { desc = "Next quickfix" })
 -- Per-server setup comes in the LSP step; the keys live here so they are
 -- global rather than re-declared per buffer.
 
-map("n", "<leader>k", vim.lsp.buf.hover, { desc = "Hover" })
+map("n", "<leader>k", function() vim.lsp.buf.hover() end, { desc = "Hover (again to enter it)" })
+-- q closes an open hover/signature float from the code window (inside the
+-- float Neovim already maps q). With none open, q records a macro as usual.
+map("n", "q", function()
+	local win = vim.b.lsp_floating_preview
+	if win and vim.api.nvim_win_is_valid(win) then
+		-- expr mappings run under textlock; close the window right after.
+		vim.schedule(function() pcall(vim.api.nvim_win_close, win, true) end)
+		return ""
+	end
+	return "q"
+end, { expr = true, desc = "Close hover, else record macro" })
 map("n", "<leader>cd", vim.diagnostic.open_float, { desc = "Line diagnostics" })
 local function diagnostic_goto(next, severity)
 	return function()

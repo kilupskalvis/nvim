@@ -23,6 +23,7 @@ o.showmode = false -- statusline will show the mode; drop the -- INSERT -- echo
 o.laststatus = 3 -- one statusline for the whole editor instead of one per window
 o.pumheight = 10 -- completion popup shows at most 10 rows
 o.pumblend = 10 -- slight transparency on that popup
+o.winborder = "rounded" -- one border for every float: hover, diagnostics, blink's menu and docs
 o.conceallevel = 2 -- hide markup like ** in markdown while showing the text
 o.smoothscroll = true -- Ctrl-e/y scroll by screen line on wrapped text
 

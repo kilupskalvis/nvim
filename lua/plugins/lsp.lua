@@ -138,7 +138,7 @@ vim.diagnostic.config({
 	update_in_insert = false, -- wait until leaving insert mode
 	severity_sort = true, -- errors above warnings in signs and lists
 	virtual_text = false, -- tiny-inline-diagnostic draws messages instead (below)
-	float = { border = "rounded", source = "if_many" },
+	float = { source = "if_many" }, -- border comes from 'winborder'
 	signs = {
 		text = {
 			[vim.diagnostic.severity.ERROR] = " ",

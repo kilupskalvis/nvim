@@ -4,8 +4,15 @@ require("cyberdream").setup({
 	variant = "auto", -- follows 'background' (dark/light)
 	overrides = function(_)
 		-- Cyberdream's cursorline is too faint against a transparent background.
-		if vim.o.background == "light" then return { CursorLine = { bg = "#e8e8e8" } } end
-		return { CursorLine = { bg = "#2a2a2a" } }
+		local cursorline = vim.o.background == "light" and "#e8e8e8" or "#2a2a2a"
+		return {
+			CursorLine = { bg = cursorline },
+			-- blink's menu/docs/signature borders take the same color as every
+			-- other float (hover, diagnostics), not cyberdream's lighter one.
+			BlinkCmpMenuBorder = { link = "FloatBorder" },
+			BlinkCmpDocBorder = { link = "FloatBorder" },
+			BlinkCmpSignatureHelpBorder = { link = "FloatBorder" },
+		}
 	end,
 })
 

@@ -34,8 +34,8 @@ require("blink.cmp").setup({
 				auto_insert = true, -- moving through the list previews the item in the buffer
 			},
 		},
+		-- Borders: none set here, so every window uses 'winborder' (options.lua).
 		menu = {
-			border = "rounded",
 			draw = {
 				-- kind icon, label, then the source/kind name on the right
 				columns = { { "kind_icon" }, { "label", "label_description", gap = 1 }, { "kind" } },
@@ -44,13 +44,12 @@ require("blink.cmp").setup({
 		documentation = {
 			auto_show = true,
 			auto_show_delay_ms = 200,
-			window = { border = "rounded" },
 		},
 		ghost_text = { enabled = false },
 	},
 
 	-- Parameter hints while typing a call.
-	signature = { enabled = true, window = { border = "rounded" } },
+	signature = { enabled = true },
 
 	sources = {
 		default = { "lazydev", "lsp", "path", "snippets", "buffer" },
