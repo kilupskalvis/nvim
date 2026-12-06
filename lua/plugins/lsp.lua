@@ -137,11 +137,7 @@ vim.diagnostic.config({
 	underline = true,
 	update_in_insert = false, -- wait until leaving insert mode
 	severity_sort = true, -- errors above warnings in signs and lists
-	virtual_text = {
-		spacing = 4,
-		source = "if_many", -- show which server when more than one reports
-		prefix = "●",
-	},
+	virtual_text = false, -- tiny-inline-diagnostic draws messages instead (below)
 	float = { border = "rounded", source = "if_many" },
 	signs = {
 		text = {
@@ -150,6 +146,19 @@ vim.diagnostic.config({
 			[vim.diagnostic.severity.HINT] = " ",
 			[vim.diagnostic.severity.INFO] = " ",
 		},
+	},
+})
+
+-- tiny-inline-diagnostic: the cursor line's diagnostics drawn inline, wrapped
+-- to the window width so they stay readable in narrow splits (built-in
+-- virtual text is cut off at the window edge). Errors also show on every
+-- other line, on one row (may be cut off); warnings and hints only on the
+-- cursor line. ]d / <leader>cd still open the float.
+require("tiny-inline-diagnostic").setup({
+	options = {
+		show_source = { enabled = true, if_many = true }, -- which server, when more than one reports
+		multilines = { enabled = true, always_show = true, severity = { vim.diagnostic.severity.ERROR } },
+		override_open_float = true, -- hide the inline text while the float is open
 	},
 })
 

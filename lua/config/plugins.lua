@@ -43,6 +43,7 @@ vim.pack.add({
 	{ src = "https://github.com/MunifTanjim/nui.nvim" }, -- noice dependency
 	{ src = "https://github.com/folke/noice.nvim" },
 	{ src = "https://github.com/folke/todo-comments.nvim" },
+	{ src = "https://github.com/rachartier/tiny-inline-diagnostic.nvim" }, -- inline diagnostics that wrap
 	{ src = "https://github.com/nvim-mini/mini.hipatterns" },
 	{ src = "https://github.com/sphamba/smear-cursor.nvim" },
 })

@@ -12,8 +12,10 @@ o.signcolumn = "yes" -- always reserve the gutter for git/diagnostic signs, no t
 o.termguicolors = true -- 24-bit colors; every modern colorscheme assumes this
 o.scrolloff = 8 -- keep 8 lines visible above/below the cursor while scrolling
 o.sidescrolloff = 8 -- same horizontally when wrap is off
-o.wrap = false -- long lines run off screen instead of wrapping
-o.linebreak = true -- if wrap is turned on later, break at words not mid-word
+o.wrap = true -- long lines continue on the next screen row, so narrow splits need no sideways scrolling
+o.linebreak = true -- break at words, not mid-word
+o.breakindent = true -- the continuation keeps the line's indent
+o.showbreak = "↪ " -- and is marked as a continuation
 o.list = true -- render invisible characters per listchars below
 o.listchars = { tab = "» ", trail = "·", nbsp = "␣" } -- tabs, trailing spaces, non-breaking spaces
 o.fillchars = { eob = " " } -- no ~ column after the last line
