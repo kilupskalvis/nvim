@@ -54,7 +54,12 @@ map({ "n", "v" }, "x", [["_x]], { desc = "Delete char (black hole)" })
 -- multicursor -------------------------------------------------------------
 local mc = require("multicursor-nvim")
 mc.setup()
-map({ "n", "v" }, "<C-d>", function() mc.matchAddCursor(1) end, { desc = "Add cursor on next match" })
+-- In normal mode an open hover takes Ctrl-d first (scrolls it 4 lines, like
+-- blink's docs window; Ctrl-u is in config/keymaps.lua).
+map("n", "<C-d>", function()
+	if not require("config.hover").scroll(4) then mc.matchAddCursor(1) end
+end, { desc = "Scroll hover down, else add cursor on next match" })
+map("v", "<C-d>", function() mc.matchAddCursor(1) end, { desc = "Add cursor on next match" })
 map({ "n", "v" }, "<C-S-d>", function() mc.matchAddCursor(-1) end, { desc = "Add cursor on previous match" })
 map({ "n", "v" }, "<C-S-l>", function() mc.matchAllAddCursors() end, { desc = "Add cursors on all matches" })
 -- Esc: re-enable disabled cursors, else clear cursors, else clear hlsearch.

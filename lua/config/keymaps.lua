@@ -245,6 +245,13 @@ map("n", "q", function()
 	end
 	return "q"
 end, { expr = true, desc = "Close hover, else record macro" })
+-- Ctrl-u scrolls an open hover up 4 lines, like blink's docs window (Ctrl-d
+-- lives with multicursor in plugins/editing.lua). Otherwise half-page up.
+map("n", "<C-u>", function()
+	if require("config.hover").scroll(-4) then return end
+	local count = vim.v.count > 0 and tostring(vim.v.count) or ""
+	vim.api.nvim_feedkeys(count .. vim.keycode("<C-u>"), "n", false)
+end, { desc = "Scroll hover up, else half-page up" })
 map("n", "<leader>cd", vim.diagnostic.open_float, { desc = "Line diagnostics" })
 local function diagnostic_goto(next, severity)
 	return function()

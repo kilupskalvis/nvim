@@ -132,6 +132,52 @@ vim.api.nvim_create_autocmd("LspAttach", {
 	end,
 })
 
+-- Float scrollbar -----------------------------------------------------------
+-- Neovim's own floats (hover, diagnostic float) have no scrollbar; blink's
+-- menu and docs draw one themselves. Every LSP float opens through
+-- open_floating_preview, so wrap it and attach blink's scrollbar to the
+-- window: same look as completion. Uses blink internals
+-- (blink.cmp.lib.window.scrollbar); if a blink update moves them, floats
+-- simply open without a bar (tests/hover.lua catches it).
+local scrollbars = {} -- float window id -> blink scrollbar
+local open_floating_preview = vim.lsp.util.open_floating_preview
+---@diagnostic disable-next-line: duplicate-set-field
+vim.lsp.util.open_floating_preview = function(...)
+	local buf, win = open_floating_preview(...)
+	local ok, scrollbar = pcall(require, "blink.cmp.lib.window.scrollbar")
+	-- A second <leader>k returns the same window; it already has its bar.
+	if not ok or not win or not vim.api.nvim_win_is_valid(win) or scrollbars[win] then return buf, win end
+
+	-- No gutter: with a border, blink draws just the thumb on the right edge.
+	local bar = scrollbar.new({ enable_gutter = false })
+	scrollbars[win] = bar
+	local function update()
+		if vim.api.nvim_win_is_valid(win) then bar:update(win) end
+	end
+	vim.schedule(update) -- once the float has its final size
+
+	local group = vim.api.nvim_create_augroup("config_float_scrollbar_" .. win, { clear = true })
+	vim.api.nvim_create_autocmd({ "WinScrolled", "WinResized" }, {
+		group = group,
+		callback = function()
+			if vim.v.event[tostring(win)] then update() end
+		end,
+	})
+	vim.api.nvim_create_autocmd("WinClosed", {
+		group = group,
+		pattern = tostring(win),
+		callback = function()
+			scrollbars[win] = nil
+			-- Closing windows from inside WinClosed is not allowed; right after.
+			vim.schedule(function()
+				bar:update()
+				pcall(vim.api.nvim_del_augroup_by_id, group)
+			end)
+		end,
+	})
+	return buf, win
+end
+
 -- Diagnostics --------------------------------------------------------------
 vim.diagnostic.config({
 	underline = true,
