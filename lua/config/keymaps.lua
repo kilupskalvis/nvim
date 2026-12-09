@@ -79,6 +79,12 @@ map({ "i", "s" }, "<esc>", function()
 	return "<esc>"
 end, { expr = true, desc = "Escape and clear hlsearch" })
 
+-- Ctrl-C toggles insert mode: enters it from normal mode, leaves it from
+-- insert. remap = true routes the leave through the Esc mapping above, since
+-- built-in i_CTRL-C skips InsertLeave (plugins miss it) and drops counts.
+map("n", "<C-c>", "i", { desc = "Insert mode" })
+map("i", "<C-c>", "<Esc>", { remap = true, desc = "Leave insert mode" })
+
 -- Editing ----------------------------------------------------------------
 
 -- Move lines. == re-indents the moved line; gv=gv re-selects and re-indents.

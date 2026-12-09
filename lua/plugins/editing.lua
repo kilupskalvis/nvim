@@ -107,6 +107,10 @@ require("mini.pairs").setup({
 	skip_unbalanced = true, -- no pair when it would unbalance
 	markdown = true, -- ``` fences
 })
+-- > steps over an existing > (e.g. from a Vec<$1> completion) like ) does.
+-- Close-only: < never auto-inserts >, so a < b and <= stay plain. HTML/JSX
+-- buffers keep nvim-ts-autotag's buffer-local > (tag closing) instead.
+MiniPairs.map("i", ">", { action = "close", pair = "<>", register = { cr = false } })
 
 -- nvim-ts-autotag: close and rename HTML/JSX tags -----------------------
 require("nvim-ts-autotag").setup({})
