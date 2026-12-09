@@ -22,6 +22,7 @@ vim.pack.add({
 	{ src = "https://github.com/lewis6991/gitsigns.nvim" },
 	{ src = "https://github.com/sindrets/diffview.nvim" },
 	{ src = "https://github.com/lionyxml/gitlineage.nvim" }, -- needs diffview
+	{ src = "https://github.com/nvim-mini/mini.diff" }, -- inline diff overlay only
 	-- formatting and linting
 	{ src = "https://github.com/stevearc/conform.nvim" },
 	{ src = "https://github.com/mfussenegger/nvim-lint" },
@@ -57,6 +58,7 @@ require("plugins.completion") -- before lsp: sets client capabilities for every 
 require("plugins.lsp")
 require("plugins.snacks")
 require("plugins.gitsigns")
+require("plugins.minidiff")
 require("plugins.diffview")
 require("plugins.gitlineage")
 require("plugins.format")

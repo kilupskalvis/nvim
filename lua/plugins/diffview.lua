@@ -260,11 +260,29 @@ local function toggle_files()
 	end
 end
 
+-- The left side of `file` when it is a commit: its hash and the file's text
+-- there ("" when the file did not exist yet, e.g. added in the range or the
+-- empty tree of a root commit). nil for the index or anything else, where the
+-- usual index diff already shows the same thing.
+local function left_commit_text(file)
+	local RevType = require("diffview.vcs.rev").RevType
+	local rev = file and file.revs and file.revs.a
+	if not (rev and rev.type == RevType.COMMIT) then return end
+	local out = vim.system(
+		{ "git", "show", rev.commit .. ":" .. (file.oldpath or file.path) },
+		{ cwd = file.adapter.ctx.toplevel, text = true }
+	):wait()
+	return rev.commit, out.code == 0 and out.stdout or ""
+end
+
 local function goto_file_in_tab()
 	-- Capture the view before jumping: afterwards the cursor is in the new tab and
 	-- get_current_view() no longer reports the view we came from.
 	local view = require("diffview.lib").get_current_view()
 	local session = view and sessions[view]
+	-- And the diff it shows, so the opened file keeps showing it: once the
+	-- changes are committed the index has nothing to compare against.
+	local base, ref = left_commit_text(view and view:infer_cur_file())
 
 	local before = {}
 	for _, t in ipairs(vim.api.nvim_list_tabpages()) do
@@ -273,6 +291,38 @@ local function goto_file_in_tab()
 
 	require("diffview.actions").goto_file_tab()
 	local tab = vim.api.nvim_get_current_tabpage()
+	local buf = vim.api.nvim_get_current_buf()
+
+	-- Overlay on against the view's left side; gitsigns (gutter, ]h, hunk
+	-- preview) on the same commit. Both go back to the index with the tab.
+	local minidiff = require("plugins.minidiff")
+	-- gitsigns attaches to a freshly opened buffer asynchronously, and
+	-- change_base on a buffer not in its cache yet does nothing. Its first
+	-- GitSignsUpdate can fire before the cache entry exists, so wait for that.
+	local function gitsigns_base()
+		if not vim.api.nvim_tabpage_is_valid(tab) then return true end
+		if not require("gitsigns.cache").cache[buf] then return false end
+		vim.api.nvim_buf_call(buf, function() require("gitsigns").change_base(base) end)
+		return true
+	end
+	if vim.bo[buf].buftype == "" then
+		minidiff.pin(buf, ref)
+		if base and not gitsigns_base() then
+			vim.api.nvim_create_autocmd("User", {
+				pattern = "GitSignsUpdate",
+				callback = function(ev)
+					if not (ev.data and ev.data.buffer == buf) then return end
+					return gitsigns_base()
+				end,
+			})
+		end
+	end
+	local function unpin()
+		minidiff.unpin(buf)
+		if base and vim.api.nvim_buf_is_valid(buf) then
+			vim.api.nvim_buf_call(buf, function() require("gitsigns").reset_base() end)
+		end
+	end
 
 	-- Only remember a tab we actually caused. goto_file_tab reuses an existing tab
 	-- when the file is already open in one, and closing that on teardown would
@@ -300,9 +350,14 @@ local function goto_file_in_tab()
 			map_q_close_tab()
 		end,
 	})
+	-- TabClosed fires for every tab; only this tab's closing ends it.
 	vim.api.nvim_create_autocmd("TabClosed", {
 		group = group,
-		callback = function() pcall(vim.api.nvim_del_augroup_by_id, group) end,
+		callback = function()
+			if vim.api.nvim_tabpage_is_valid(tab) then return end
+			pcall(vim.api.nvim_del_augroup_by_id, group)
+			unpin()
+		end,
 	})
 	map_q_close_tab()
 end
